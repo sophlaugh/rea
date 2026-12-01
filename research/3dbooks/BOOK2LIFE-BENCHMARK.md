@@ -1,0 +1,36 @@
+# REA case study: Book2Life → 3Dbooks
+2026-12-01 | Public behavior benchmark; independent implementation.
+
+## Evidence ledger
+- Direct browser observation: https://book2.life/read/starter-alice loaded readable original text, a 12-chapter contents list, contextual figures, scene visualization affordance, previous/next page, read-aloud, and Reading Genie controls. The inspected accessibility snapshot contained the full first chapter; the full 12 chapters were not individually exercised.
+- Developer-reported capabilities: https://play.google.com/store/apps/details?id=com.ryantemple.b2l and https://apps.apple.com/us/app/book2life-ai-ebook-reader/id6477358345. EPUB import, a book library, configurable reading layout, narration with word highlighting, generated illustrations and character profiles, custom scenes, annotations, recap, passage explanation and spoiler-limited Q&A. The Play listing also claims nonfiction concepts and timeline features and cross-platform accounts. These are reported, not all independently tested.
+- No verified PDF support in the reference evidence. 3Dbooks requires both PDF and EPUB.
+- REA documentation reviewed: README and docs/browser-observation.md. REA supports passive CDP page observations and source/bundle/network evidence. Its runtime/MCP is not registered in this session, nor is an authorized local CDP endpoint provided. This case uses browser UI observations and official documentation; it is not an REA binary trace, decompilation or inference about the competitor's private stack.
+- Future authorized REA trace: use list_browser_targets to identify the owned browser target, inspect_web_page for bounded passive observations, observe_web_session while the operator opens a public-domain book and navigates. Record evidence IDs, attachment limits, and supported/unknown facts. Never capture credentials, personal reading data or proprietary code for reuse. Do not infer backend/provider from public behavior alone.
+- The private 3Dbooks sample (565 pages) rendered all pages using PyMuPDF in 25.34 s at 0.7 scale, with zero exceptions, no low-contrast pages and extractable text on every page. Physical page 34 (printed 18) visually checked at higher scale and readable. This is native decoding evidence, not browser or OCR accuracy certification. No source book data is committed.
+
+## Reference architecture (proposal, not competitor internals)
+1. Separate ingestion from rendering and generation. Use immutable document hashes plus authorized storage. A configured private sample serves a manifest and original complete source automatically. Public demo content should be public domain or licensed. Upload is separate and imports once, not every time a book opens.
+2. PDF: PDF.js with worker, CMaps/fonts/decoders and range requests pinned and self-hosted; preserve physical page vs printed label, native text layer and page raster. Keep PyMuPDF server raster path as a private fallback; evaluate licensing before commercial distribution. OCR for image-only pages, quality/confidence and original scan as authority. Render pages on demand and cache, no base64 mega-HTML.
+3. EPUB: follow W3C EPUB 3.3 package manifest/spine/nav, EPUB 2 NCX fallback. Evaluate Readium Web TS navigator and streaming toolkit (EPUB, not PDF). Support reflowable and fixed-layout publications; sanitize/contain XHTML, disallow active scripts or remote loads by default, limit ZIP expansion and reject traversal. Report DRM/encryption clearly, no bypass. EPUB CFI or Readium locator anchors, not synthetic page counts.
+4. Unified location model: document hash, chapter/spine href, source page or locator, text range, PDF bounding box, text extraction provenance. Reader independently renders original first. Reading progress, annotations, selected passage and generated media all refer to the same stable source location.
+5. Personal library: local IndexedDB for device-first storage (quota handling); optional authenticated sync with private object storage, metadata and locators. Import deduplication and restart persistence. Explicit delete/export. User selects an upload only for new personal books.
+6. Asynchronous semantic pipeline: extract structural units and passages, identify entities/locations/events/concepts, maintain story bible and temporal boundaries, retrieve verified references when appropriate, produce validated scene JSON. Generate images, narration and scene assets only with consent for external providers. Cache by source hash/location/style/model version. Prioritize current passage and prefetch nearby units. Track jobs, retry and preserve reading if AI fails. No claim about Book2Life implementation.
+7. Distinct experience: 3Dbooks cream/tan parchment, rich maroon editorial typography, optional 3D diorama on companion page, animated emergence anchored to original text, true orbit/depth/interactions, original editor photo with attribution when allowed, no stylized avatar. Academic mode links evidence, interpretations, citations, author/editor, congress, institution and mathematical/conceptual simulations with scope/assumptions. Fiction mode maintains consistent original character design. Mobile portrait reading and fullscreen landscape, reduced motion, font/contrast/accessibility. Keep approved opening prototype unchanged while engineering foundation is developed.
+
+## Release gates (mandatory, not completed)
+G1: pre-provision complete sample, fresh browser click opens cover without file dialog; correct page 34 and final page 565, visual comparison, no blank placeholders; verify all 565 at source and render representative pages on each target browser. Invalid/missing source is an explicit error, not blank.
+G2: import real PDF, scanned PDF, EPUB 2/3, fixed-layout EPUB, images/styles/TOC; refresh and reopen without file picker; deduplication, progress, bookmarks, screen reader and selection. Invalid/DRM/oversized/malformed input fails gracefully.
+G3: Chrome desktop, Safari/WebKit, Android Chrome and iOS Safari; phone portrait/landscape and fullscreen; keyboard/swipe navigation; 200% text/zoom; no dead controls; reliable exit; no console errors. Real devices before claiming mobile support.
+G4: compare book source to generated assets with source anchors, no fabricated quotations or spoiler leakage, persistent character continuity, word-aligned audio, custom scene request and recoverable generation errors.
+G5: actual page-emergent 3D environments, not flat graphics described as 3D; measurable frame time, fallback without WebGL and reduced motion. Scholarly concepts demonstrable with clear interpretive boundaries.
+G6: original documents private by default; authorizations, parsing sandbox, CSRF/access tests, resource budgets, dependency licenses and deletion/retention checks.
+
+## Primary implementation research
+- PDF.js official examples: https://mozilla.github.io/pdf.js/examples/
+- PDF.js API: https://mozilla.github.io/pdf.js/api/
+- EPUB 3.3 specification: https://www.w3.org/TR/epub/latest/
+- EPUB reading systems: https://www.w3.org/TR/epub-rs-33/
+- Readium Web: https://readium.org/web/
+- REA browser observation: ../.. /docs/browser-observation.md (repository root docs/browser-observation.md)
+- Native mobile evaluation: https://github.com/readium/swift-toolkit and https://github.com/readium/kotlin-toolkit.
